@@ -76,6 +76,9 @@ class CodexApprover(PluginInterface):
             return False  # no console (app-server daemon), gone, or elevated
         result = self._match(lines)
         if result is None:
+            # Prompt is gone: forget its retry/alert state so an identical-looking next prompt starts fresh.
+            self.attempts = {k: v for k, v in self.attempts.items() if k[0][0] != pid}
+            self.alerted = {s for s in self.alerted if s[0] != pid}
             return False
         kind, candidates = result
         sig = (pid, console_id, hash(tuple(_nonblank(lines)[-self.meta.footer_window:])))

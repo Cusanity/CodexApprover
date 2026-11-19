@@ -56,10 +56,12 @@
     },
     {
       // MCP elicitation / tool approval form: "Allow this request?" with "1. Allow" highlighted.
+      // The highlight alone is not a selection and Enter then fails with "required unanswered";
+      // pressing the option's number selects and submits it in one step.
       name: "mcp-elicitation",
       footer: "enter to submit \\| esc to cancel",
-      option: "^\\s*›\\s*1\\.\\s+(Allow|Yes|Accept|Approve|Submit)\\b",
-      keys: ["enter"],
+      option: "^\\s*›\\s*(?P<n>1)\\.\\s+(Allow|Yes|Accept|Approve|Submit)\\b",
+      keys: ["{n}"],
     },
     {
       // Any other picker whose highlighted option is an affirmative choice (e.g. folder trust).
