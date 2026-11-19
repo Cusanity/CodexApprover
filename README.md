@@ -6,10 +6,22 @@ The default rules automatically approve matching requests, including persistent 
 
 ## Usage
 
-1. Place this folder in KeymouseGo's plugins directory, keeping the name `CodexApprover`.
-2. Enable the plugin in KeymouseGo.
-3. Load `codex_approver_loop.json5`, set run times to `1`, and start it. The script loops until stopped.
-4. Adjust process names, prompt rules, polling, and retry settings in `manifest.json5` as needed.
+Deploy to the sibling `KeymouseGo` directory, or specify the directory containing
+`KeymouseGo.exe` (or `KeymouseGo.py` when running from source):
+
+```powershell
+python deploy_keymousego.py
+python deploy_keymousego.py "C:\path\to\KeymouseGo"
+```
+
+The installer overwrites the plugin files, including `manifest.json5`, and the loop
+script in KeymouseGo's `scripts` directory on every deployment. Back up any custom
+changes before deploying.
+Restart KeymouseGo after deploying, select `codex_approver_loop.json5`, set run
+times to `1`, and start it. The script loops until stopped.
+
+Adjust process names, prompt rules, polling, and retry settings in the installed
+`plugins\CodexApprover\manifest.json5` as needed.
 
 The plugin uses KeymouseGo's `Plugin.Interface` and `loguru` environment. It is intended to run inside the windowed KeymouseGo application rather than as a standalone Python script.
 
@@ -34,6 +46,7 @@ The installer stores the absolute paths of the current Python interpreter and th
 - `codex_console.py`: Windows console access and key injection using `ctypes`.
 - `manifest.json5`: plugin metadata and configurable prompt rules.
 - `codex_approver_loop.json5`: looping KeymouseGo script that calls `codex_scan`.
+- `deploy_keymousego.py`: installs or updates the plugin and loop script in KeymouseGo.
 - `copilot_approver_hook.py`: GitHub Copilot `permissionRequest` hook.
 - `copilot_hook_config.json`: hook rules.
 - `install_copilot_hook.py`: installs or removes the user-level hook.
