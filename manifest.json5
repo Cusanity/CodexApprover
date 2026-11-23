@@ -36,7 +36,7 @@
       // Copilot CLI's picker submits the highlighted affirmative option with Enter.
       name: "copilot-yes",
       footer: "(?i)enter to select.*esc to cancel",
-      option: "^\\s*[>›❯]\\s*1\\.\\s+Yes\\s*$",
+      option: "^\\s*(?:│\\s*)?[>›❯]\\s*1\\.\\s+Yes\\s*(?:│\\s*)?$",
       keys: ["enter"],
     },
     {

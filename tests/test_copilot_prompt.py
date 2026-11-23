@@ -30,13 +30,13 @@ class CopilotPromptTests(unittest.TestCase):
         manifest = json5.loads((ROOT / 'manifest.json5').read_text(encoding='utf-8'))
         self.assertIn('copilot.exe', manifest['process_names'])
         approver = module.CodexApprover(types.SimpleNamespace(**manifest))
-        lines = ['Do you want to use this tool?', '› 1. Yes',
-                 "  2. Yes, and don't ask again for tool \"type_text\" from \"chrome-devtools\" in this repo",
-                 '  3. No, and tell Copilot what to do differently (Esc to stop)',
-                 '↑/↓ to navigate · enter to select · esc to cancel']
+        lines = ['│ Do you want to use this tool? │', '│ ❯ 1. Yes   │',
+                 "│   2. Yes, and don't ask again for tool in this repo │",
+                 '│   3. No, and tell Copilot what to do differently (Esc to stop) │',
+                 '│ ↑/↓ to navigate · enter to select · esc to cancel │']
         self.assertIn(('copilot-yes', ['enter']), approver._match(lines)[1])
-        lines[1] = '  1. Yes'
-        lines[3] = '› 3. No, and tell Copilot what to do differently (Esc to stop)'
+        lines[1] = '│   1. Yes │'
+        lines[3] = '│ ❯ 3. No, and tell Copilot what to do differently (Esc to stop) │'
         self.assertNotEqual('rule', approver._match(lines)[0])
 
 
