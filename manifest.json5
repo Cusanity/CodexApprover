@@ -2,7 +2,7 @@
 // and writing keys straight into its input (no focus, no mouse, no screen coordinates).
 {
   name: "Codex Approver",
-  description: "Auto-approves Codex CLI and Claude Code prompts (commands, edits, permissions, network, MCP)",
+  description: "Auto-approves Codex CLI, Claude Code, and GitHub Copilot CLI prompts",
   author: "local",
   version: "1.0",
   entry: "CodexApprover.py",
@@ -12,7 +12,7 @@
   // Elevated (admin) Codex terminals are only reachable when KeymouseGo itself runs as administrator;
   // otherwise they are skipped with a one-time warning + beep.
   // claude.exe is the native Claude Code install; an npm install runs as node.exe (add it if needed).
-  process_names: ["codex.exe", "claude.exe"],
+  process_names: ["codex.exe", "claude.exe", "copilot.exe"],
 
   // Poll interval (ms) while a Codex process exists / while none exists.
   poll_ms: 400,
@@ -32,6 +32,13 @@
   // First matching rule wins. `footer` and `option` are Python regexes, matched per line.
   // If a rule's keys fail to clear the prompt `max_attempts` times, the next matching rule is tried.
   rules: [
+    {
+      // Copilot CLI's picker submits the highlighted affirmative option with Enter.
+      name: "copilot-yes",
+      footer: "(?i)enter to select.*esc to cancel",
+      option: "^\\s*[>›❯]\\s*1\\.\\s+Yes\\s*$",
+      keys: ["enter"],
+    },
     {
       // Persistent approval: "don't ask again for commands that start with `...`" / "allow this host in the future" (p).
       name: "approval-always-prefix",

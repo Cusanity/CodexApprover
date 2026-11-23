@@ -1,8 +1,8 @@
 # CodexApprover
 
-A Windows KeymouseGo plugin that recognizes Codex CLI and Claude Code approval prompts and sends the matching approval keys directly to the console, without changing window focus or using screen coordinates.
+A Windows KeymouseGo plugin that recognizes Codex CLI, Claude Code, and GitHub Copilot CLI approval prompts and sends the matching approval keys directly to the console, without changing window focus or using screen coordinates.
 
-The default rules automatically approve matching requests, including persistent or session approval choices when available.
+The default rules automatically approve matching requests, including persistent or session approval choices for some prompts. The Copilot CLI rule confirms the highlighted one-time Yes option.
 
 ## Usage
 
@@ -29,7 +29,7 @@ Elevated Codex terminals require KeymouseGo to run as administrator. Unrecognize
 
 ## GitHub Copilot hook
 
-Copilot (VS Code Copilot sessions and Copilot CLI) prompts in its own UI rather than a console, so it uses a `permissionRequest` hook instead of KeymouseGo:
+Copilot CLI console prompts can be handled by KeymouseGo, including in an existing session. Alternatively, install a `permissionRequest` hook for new Copilot sessions (including VS Code Copilot sessions):
 
 ```powershell
 python install_copilot_hook.py              # writes %USERPROFILE%\.copilot\hooks\codex-approver.json
