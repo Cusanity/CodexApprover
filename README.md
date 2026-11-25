@@ -7,7 +7,7 @@ The default rules automatically approve matching requests, including persistent 
 ## Usage
 
 Deploy to the sibling `KeymouseGo` directory, or specify the directory containing
-`KeymouseGo.exe` (or `KeymouseGo.py` when running from source):
+`KeymouseGo.exe`:
 
 ```powershell
 python deploy_keymousego.py
@@ -17,7 +17,7 @@ python deploy_keymousego.py "C:\path\to\KeymouseGo"
 The installer overwrites the plugin files, including `manifest.json5`, and the loop
 script in KeymouseGo's `scripts` directory on every deployment. Back up any custom
 changes before deploying.
-Restart KeymouseGo after deploying, select `codex_approver_loop.json5`, set run
+Deployment forcibly stops all running KeymouseGo.exe instances before copying files, then starts one new instance. Select `codex_approver_loop.json5`, set run
 times to `1`, and start it. The script loops until stopped.
 
 Adjust process names, prompt rules, polling, and retry settings in the installed
