@@ -17,6 +17,8 @@
   // Poll interval (ms) while a Codex process exists / while none exists.
   poll_ms: 400,
   idle_poll_ms: 3000,
+  happy_enabled: true,
+  happy_poll_seconds: 15,
 
   // A prompt only counts if its footer is within the last `footer_window` non-blank lines of the screen,
   // and its option line is within `option_window` non-blank lines above the footer.

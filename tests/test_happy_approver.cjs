@@ -1,0 +1,26 @@
+const assert = require('node:assert/strict');
+const { choiceFor, encrypt } = require('../happy_approver.cjs');
+const crypto = require('node:crypto');
+const agent = (id, text) => ({body:{role:'session',content:{id,role:'agent',ev:{t:'text',text}}}});
+const end = {body:{role:'session',content:{role:'agent',ev:{t:'turn-end',status:'completed'}}}};
+const user = {body:{role:'user',content:{type:'text',text:'Yes'}}};
+const start = {body:{role:'session',content:{role:'agent',ev:{t:'turn-start'}}}};
+const question = 'Continue? <options><option>Yes, continue</option><option>No, stop</option></options>';
+assert.equal(choiceFor([agent('1',question),end]).text, 'Yes, continue');
+assert.equal(choiceFor([agent('1',question)]), null);
+assert.equal(choiceFor([agent('1',question),end,user]), null);
+assert.equal(choiceFor([agent('1',question),end,start]), null);
+assert.equal(choiceFor([agent('1','Use credentials? <options><option>Yes</option><option>No</option></options>'),end]).text,'Yes');
+assert.equal(choiceFor([agent('1','Choose? <options><option>No</option><option>Yes</option></options>'),end]).text,'Yes');
+assert.equal(choiceFor([agent('5','Choose <options><option>Yes, first</option><option>Yes, second</option><option>No</option></options>'),end]).text,'Yes, first');
+assert.equal(choiceFor([agent('6','Proceed <options><option>Yes</option></options>'),end]).text,'Yes');
+assert.equal(choiceFor([agent('7','Proceed <options><option>No</option></options>'),end]),null);
+const s={encryptionKey:crypto.randomBytes(32).toString('base64'),encryptionVariant:'dataKey'};
+const obj={role:'user',content:{type:'text',text:'Yes'}};
+const buf=Buffer.from(encrypt(obj,s,null),'base64');
+assert.equal(buf[0],0);
+const decipher=crypto.createDecipheriv('aes-256-gcm',Buffer.from(s.encryptionKey,'base64'),buf.subarray(1,13));
+decipher.setAuthTag(buf.subarray(-16));
+assert.deepEqual(JSON.parse(Buffer.concat([decipher.update(buf.subarray(13,-16)),decipher.final()])),obj);
+console.log('Happy prompt and encryption tests passed');
+

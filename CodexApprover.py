@@ -1,5 +1,6 @@
 import os
 import re
+import subprocess
 import time
 from typing import Callable, Dict, List
 
@@ -117,7 +118,28 @@ class CodexApprover(PluginInterface):
                 return True
         return True
 
+    def _scan_happy(self):
+        if not getattr(self.meta, 'happy_enabled', True):
+            return
+        proc = getattr(self, '_happy_process', None)
+        if proc is not None and proc.poll() is None:
+            return
+        if proc is not None and proc.returncode:
+            logger.warning('Happy scan failed; check Happy connectivity and installation.')
+        now = time.monotonic()
+        if now < getattr(self, '_happy_next_scan', 0):
+            return
+        self._happy_next_scan = now + getattr(self.meta, 'happy_poll_seconds', 15)
+        try:
+            self._happy_process = subprocess.Popen(
+                ['node', os.path.join(os.path.dirname(os.path.realpath(__file__)), 'happy_approver.cjs')],
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+        except OSError as exc:
+            logger.exception(f'Happy scan could not start: {exc}')
+
     def codex_scan(self, json_object=None):
+        self._scan_happy()
         self.scans = getattr(self, 'scans', 0) + 1
         pids = [pid for pid, _ in cc.list_processes(self.meta.process_names)]
         if self.scans == 1 or self.scans % 150 == 0:

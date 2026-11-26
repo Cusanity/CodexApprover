@@ -50,3 +50,7 @@ The installer stores the absolute paths of the current Python interpreter and th
 - `copilot_approver_hook.py`: GitHub Copilot `permissionRequest` hook.
 - `copilot_hook_config.json`: hook rules.
 - `install_copilot_hook.py`: installs or removes the user-level hook.
+
+## Happy sessions
+
+The plugin selects the first Yes option in completed Happy questions and sends it through Happy's encrypted session API. It records attempted message identities before sending so uncertain sends are not repeated. Node.js and the locally installed Happy CLI are required. Set happy_enabled to false to disable. The local happy-answered.json file contains hashes and timestamps, not credentials or message text.

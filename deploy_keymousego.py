@@ -9,7 +9,7 @@ from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parent
 DEFAULT_KEYMOUSEGO = SOURCE.parent / 'KeymouseGo'
-PLUGIN_FILES = ('CodexApprover.py', 'codex_console.py', 'manifest.json5')
+PLUGIN_FILES = ('CodexApprover.py', 'codex_console.py', 'manifest.json5', 'happy_approver.cjs')
 
 
 def stop_keymousego() -> None:

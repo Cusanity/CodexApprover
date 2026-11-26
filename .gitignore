@@ -5,3 +5,7 @@ logs/
 venv/
 .env
 .env.*
+
+happy-answered.json
+happy-answered.json.tmp
+happy-scan.lock
