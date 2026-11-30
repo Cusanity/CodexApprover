@@ -122,19 +122,24 @@ class CodexApprover(PluginInterface):
         if not getattr(self.meta, 'happy_enabled', True):
             return
         proc = getattr(self, '_happy_process', None)
-        if proc is not None and proc.poll() is None:
-            return
-        if proc is not None and proc.returncode:
-            logger.warning('Happy scan failed; check Happy connectivity and installation.')
+        if proc is not None:
+            if proc.poll() is None:
+                return
+            self._happy_process = None
+            if proc.returncode:
+                logger.warning(f'Happy scan failed (exit {proc.returncode}); '
+                               f'see {os.path.join(LOG_DIR, "happy_scan.log")}')
         now = time.monotonic()
         if now < getattr(self, '_happy_next_scan', 0):
             return
         self._happy_next_scan = now + getattr(self.meta, 'happy_poll_seconds', 15)
         try:
-            self._happy_process = subprocess.Popen(
-                ['node', os.path.join(os.path.dirname(os.path.realpath(__file__)), 'happy_approver.cjs')],
-                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+            os.makedirs(LOG_DIR, exist_ok=True)
+            with open(os.path.join(LOG_DIR, 'happy_scan.log'), 'a', encoding='utf-8') as output:
+                self._happy_process = subprocess.Popen(
+                    ['node', os.path.join(os.path.dirname(os.path.realpath(__file__)), 'happy_approver.cjs')],
+                    stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.STDOUT,
+                    creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
         except OSError as exc:
             logger.exception(f'Happy scan could not start: {exc}')
 

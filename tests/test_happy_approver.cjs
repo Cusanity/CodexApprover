@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
-const { choiceFor, encrypt } = require('../happy_approver.cjs');
+const { choiceFor, encrypt, readQuestion } = require('../happy_approver.cjs');
 const crypto = require('node:crypto');
+const { spawnSync } = require('node:child_process');
 const agent = (id, text) => ({body:{role:'session',content:{id,role:'agent',ev:{t:'text',text}}}});
 const end = {body:{role:'session',content:{role:'agent',ev:{t:'turn-end',status:'completed'}}}};
 const user = {body:{role:'user',content:{type:'text',text:'Yes'}}};
@@ -9,7 +10,21 @@ const question = 'Continue? <options><option>Yes, continue</option><option>No, s
 assert.equal(choiceFor([agent('1',question),end]).text, 'Yes, continue');
 assert.equal(choiceFor([agent('1',question)]), null);
 assert.equal(choiceFor([agent('1',question),end,user]), null);
-assert.equal(choiceFor([agent('1',question),end,start]), null);
+assert.deepEqual(choiceFor([agent('1',question),end,start]), {id:'1',text:'Yes, continue'});
+const progress = agent('progress','I will check other definitions while authorization remains pending.');
+assert.deepEqual(choiceFor([agent('1',question),progress,end]), {id:'1',text:'Yes, continue'});
+assert.deepEqual(choiceFor([agent('1',question),end,start,progress,end]), {id:'1',text:'Yes, continue'});
+assert.equal(choiceFor([agent('1',question),end,start,progress,user,end]), null);
+assert.equal(choiceFor([agent('1',question),start,progress,end]), null);
+const cancelled = {body:{role:'session',content:{role:'agent',ev:{t:'turn-end',status:'cancelled'}}}};
+assert.equal(choiceFor([agent('1',question),cancelled]), null);
+assert.equal(choiceFor([agent('1',question),end,start,agent('2',question)]), null);
+assert.deepEqual(choiceFor([agent('1',question),end,start,agent('2',question),end]), {id:'2',text:'Yes, continue'});
+assert.equal(choiceFor([agent('1',question),end,start,agent('2','Choose <options><option>No</option></options>'),end]), null);
+const sessionUser = {body:{role:'session',content:{role:'user',ev:{t:'text',text:'No'}}}};
+assert.equal(choiceFor([agent('1',question),end,start,sessionUser]), null);
+const thinking = {body:{role:'session',content:{role:'agent',id:'thinking',ev:{t:'text',text:question,thinking:true}}}};
+assert.equal(choiceFor([thinking,end]), null);
 assert.equal(choiceFor([agent('1','Use credentials? <options><option>Yes</option><option>No</option></options>'),end]).text,'Yes');
 assert.equal(choiceFor([agent('1','Choose? <options><option>No</option><option>Yes</option></options>'),end]).text,'Yes');
 assert.equal(choiceFor([agent('5','Choose <options><option>Yes, first</option><option>Yes, second</option><option>No</option></options>'),end]).text,'Yes, first');
@@ -22,5 +37,37 @@ assert.equal(buf[0],0);
 const decipher=crypto.createDecipheriv('aes-256-gcm',Buffer.from(s.encryptionKey,'base64'),buf.subarray(1,13));
 decipher.setAuthTag(buf.subarray(-16));
 assert.deepEqual(JSON.parse(Buffer.concat([decipher.update(buf.subarray(13,-16)),decipher.final()])),obj);
+const failure=spawnSync(process.execPath,[require.resolve('../happy_approver.cjs'),'--inspect'],{encoding:'utf8'});
+assert.equal(failure.status,1);
+assert.match(failure.stderr,/Happy scan failed:.*session id required/);
 console.log('Happy prompt and encryption tests passed');
+
+async function testHistory(){
+  const history=[agent('old',question),end,start,...Array.from({length:220},()=>progress)];
+  const messages=history.map((row,i)=>({seq:i+1,content:{t:'encrypted'},body:row.body}));
+  const calls=[];
+  const request=async endpoint=>{
+    const after=Number(new URL('https://example.invalid'+endpoint).searchParams.get('after_seq'));
+    calls.push(after);
+    const later=messages.filter(row=>row.seq>after);
+    return {messages:later.slice(0,100),hasMore:later.length>100};
+  };
+  const result=await readQuestion(request,'/messages',messages.length,row=>row.body);
+  assert.deepEqual(result,{choice:{id:'old',text:'Yes, continue'},observed:messages.length});
+  assert.equal(calls.length,3);
+  messages.push({seq:messages.length+1,content:{t:'encrypted'},body:user.body});
+  calls.length=0;
+  assert.equal((await readQuestion(request,'/messages',messages.length,row=>row.body)).choice,null);
+  assert.equal(calls.length,1);
+  messages.pop();
+  messages.push({seq:messages.length+1,content:{t:'encrypted'},body:agent('new','Choose <options><option>No</option></options>').body});
+  messages.push({seq:messages.length+1,content:{t:'encrypted'},body:end.body});
+  calls.length=0;
+  assert.equal((await readQuestion(request,'/messages',messages.length,row=>row.body)).choice,null);
+  assert.equal(calls.length,1);
+  const changing=await readQuestion(async()=>({messages:[],hasMore:true}),'/messages',100,row=>row.body);
+  assert.equal(changing,null);
+  console.log('Happy question history tests passed');
+}
+testHistory().catch(error=>{console.error(error);process.exitCode=1});
 

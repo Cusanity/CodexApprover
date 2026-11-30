@@ -53,4 +53,4 @@ The installer stores the absolute paths of the current Python interpreter and th
 
 ## Happy sessions
 
-The plugin selects the first Yes option in completed Happy questions and sends it through Happy's encrypted session API. It records attempted message identities before sending so uncertain sends are not repeated. Node.js and the locally installed Happy CLI are required. Set happy_enabled to false to disable. The local happy-answered.json file contains hashes and timestamps, not credentials or message text.
+The plugin selects the first Yes option in completed Happy questions and sends it through Happy's encrypted session API. Unanswered questions survive assistant progress and later turns, including beyond the latest 100 events; a user response or newer question supersedes them. It records attempted message identities before sending so uncertain sends are not repeated. Node.js and the locally installed Happy CLI are required. Set happy_enabled to false to disable. The local happy-answered.json file contains hashes and timestamps, not credentials or message text. Happy scan results and errors are saved to `logs\happy_scan.log` in the installed plugin directory.
