@@ -39,6 +39,11 @@ class CopilotPromptTests(unittest.TestCase):
         lines[3] = '│ ❯ 3. No, and tell Copilot what to do differently (Esc to stop) │'
         self.assertNotEqual('rule', approver._match(lines)[0])
 
+        lines = ['Allow path access', '↓ 8 more lines below · pgdn/space to view before approving',
+                 'Do you want to allow this?', '❯ 1. Yes', '3. No (Esc)',
+                 '↑/↓ to navigate · pgup/pgdn to scroll · enter to select · esc to cancel']
+        self.assertEqual(('copilot-scroll', ['pgdn']), approver._match(lines)[1][0])
+
 
 if __name__ == '__main__':
     unittest.main()

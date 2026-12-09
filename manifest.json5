@@ -35,6 +35,14 @@
   // If a rule's keys fail to clear the prompt `max_attempts` times, the next matching rule is tried.
   rules: [
     {
+      // Copilot CLI long prompts ("N more lines below · pgdn/space to view before approving"):
+      // scroll to the end first; once nothing is below, copilot-yes applies.
+      name: "copilot-scroll",
+      footer: "(?i)pgup/pgdn to scroll.*enter to select",
+      option: "(?i)more lines? below\\b.*view before approving",
+      keys: ["pgdn"],
+    },
+    {
       // Copilot CLI's picker submits the highlighted affirmative option with Enter.
       name: "copilot-yes",
       footer: "(?i)enter to select.*esc to cancel",

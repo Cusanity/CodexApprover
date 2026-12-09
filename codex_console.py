@@ -35,6 +35,7 @@ KEYS = {
     'up': (0x26, '\x00'),
     'down': (0x28, '\x00'),
     'home': (0x24, '\x00'),
+    'pgdn': (0x22, '\x00'),
 }
 for _c in 'abcdefghijklmnopqrstuvwxyz':
     KEYS[_c] = (ord(_c.upper()), _c)
