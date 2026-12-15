@@ -20,6 +20,25 @@ changes before deploying.
 Deployment forcibly stops all running KeymouseGo.exe instances before copying files, then starts one new instance. Select `codex_approver_loop.json5`, set run
 times to `1`, and start it. The script loops until stopped.
 
+To launch with the latest code, create a desktop shortcut and pin it to the taskbar:
+
+```powershell
+python create_keymousego_shortcut.py
+python create_keymousego_shortcut.py "C:\path\to\KeymouseGo"
+```
+
+Right-click **KeyMouseGo (update and launch)** on the desktop and select **Pin to
+taskbar** (on Windows 11, first select **Show more options**). Windows requires
+this pinning step to be done manually. Each shortcut launch fetches the default
+branch of `origin`, resets the current branch to it, and deletes untracked files
+and directories before deploying and restarting KeymouseGo. **This discards local
+commits and tracked changes.** Ignored files and nested Git repositories are
+preserved. Commit and push the shortcut script to the default branch before using
+it, or cleanup will delete it. If an update fails, deployment and launch are
+skipped. Recreate the shortcut after
+moving the repository, Python, or KeymouseGo. Use this shortcut instead of launching
+KeymouseGo directly to get updates.
+
 Adjust process names, prompt rules, polling, and retry settings in the installed
 `plugins\CodexApprover\manifest.json5` as needed.
 
@@ -47,6 +66,7 @@ The installer stores the absolute paths of the current Python interpreter and th
 - `manifest.json5`: plugin metadata and configurable prompt rules.
 - `codex_approver_loop.json5`: looping KeymouseGo script that calls `codex_scan`.
 - `deploy_keymousego.py`: installs or updates the plugin and loop script in KeymouseGo.
+- `create_keymousego_shortcut.py`: creates the update-and-launch desktop shortcut.
 - `copilot_approver_hook.py`: GitHub Copilot `permissionRequest` hook.
 - `copilot_hook_config.json`: hook rules.
 - `install_copilot_hook.py`: installs or removes the user-level hook.
