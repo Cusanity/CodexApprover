@@ -27,7 +27,7 @@ python create_keymousego_shortcut.py
 python create_keymousego_shortcut.py "C:\path\to\KeymouseGo"
 ```
 
-Right-click **KeyMouseGo (update and launch)** on the desktop and select **Pin to
+Right-click **KeyMouseGo** on the desktop and select **Pin to
 taskbar** (on Windows 11, first select **Show more options**). Windows requires
 this pinning step to be done manually. Each shortcut launch fetches the default
 branch of `origin`, resets the current branch to it, and deletes untracked files

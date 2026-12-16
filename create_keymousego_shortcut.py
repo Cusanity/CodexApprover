@@ -47,7 +47,7 @@ def create_shortcut(keymousego: Path) -> None:
         """
 $ErrorActionPreference = 'Stop'
 $desktop = [Environment]::GetFolderPath('DesktopDirectory')
-$path = Join-Path $desktop 'KeyMouseGo (update and launch).lnk'
+$path = Join-Path $desktop 'KeyMouseGo.lnk'
 $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($path)
 $shortcut.TargetPath = $env:CODEX_APPROVER_PYTHON
 $shortcut.Arguments = $env:CODEX_APPROVER_ARGS
