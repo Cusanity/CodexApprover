@@ -40,7 +40,17 @@
       name: "copilot-scroll",
       footer: "(?i)pgup/pgdn to scroll.*enter to select",
       option: "(?i)more lines? below\\b.*view before approving",
+      // `progress`: a changed screen counts as success, so scrolling keeps going while it advances
+      // and only falls through to the space fallback when pgdn stops changing the screen.
+      progress: true,
       keys: ["pgdn"],
+    },
+    {
+      name: "copilot-scroll-space",
+      footer: "(?i)pgup/pgdn to scroll.*enter to select",
+      option: "(?i)more lines? below\\b.*view before approving",
+      progress: true,
+      keys: ["space"],
     },
     {
       // Copilot CLI's picker submits the highlighted affirmative option with Enter.

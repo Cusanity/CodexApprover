@@ -25,6 +25,8 @@ class CodexApprover(PluginInterface):
         m = self.meta
         self.rules = [(r['name'], re.compile(r['footer']), re.compile(r['option']), r['keys'])
                       for r in getattr(m, 'rules', [])]
+        # Rules (e.g. scrolling) whose success is the screen changing, not the prompt closing.
+        self.progress_rules = {r['name'] for r in getattr(m, 'rules', []) if r.get('progress')}
         self.alert_re = re.compile(getattr(m, 'alert_hint', r'(?i)esc to cancel'))
         self.attempts: Dict[tuple, int] = {}
         self.alerted = set()
@@ -105,10 +107,13 @@ class CodexApprover(PluginInterface):
         cc.send_keys(pid, keys)
         logger.info(f'Codex pid {pid}: rule {name} -> {keys}')
         deadline = time.time() + self.meta.verify_ms / 1000
+        before = _nonblank(lines)
         while time.time() < deadline:
             time.sleep(0.1)
             try:
-                cleared = self._match(cc.read_screen(pid)[1]) != result
+                new_lines = cc.read_screen(pid)[1]
+                cleared = self._match(new_lines) != result or (
+                    name in self.progress_rules and _nonblank(new_lines) != before)
             except OSError:
                 cleared = True
             if cleared:
