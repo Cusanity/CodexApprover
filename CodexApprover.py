@@ -99,9 +99,11 @@ class CodexApprover(PluginInterface):
                 self.alerted.add(sig)
                 cc.beep()
                 names = ', '.join(n for n, _ in candidates)
-                logger.warning(f'Codex pid {pid}: rules {names} did not clear the prompt, saved to '
+                logger.warning(f'Codex pid {pid}: rules {names} did not clear the prompt; retrying, saved to '
                                f'{self._dump(pid, lines)}')
-            return True
+            for name, _ in candidates:
+                self.attempts.pop((sig, name), None)
+            pick = candidates[0]
         name, keys = pick
         self.attempts[(sig, name)] = self.attempts.get((sig, name), 0) + 1
         cc.send_keys(pid, keys)

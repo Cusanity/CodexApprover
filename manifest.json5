@@ -28,7 +28,8 @@
 
   // After sending keys, re-read for up to verify_ms; success = the prompt changed or closed.
   verify_ms: 1200,
-  // Give up on a prompt that never closes after this many attempts (then alert once).
+  // Try each matching rule this many times before moving to the next rule.
+  // After all rules fail, alert once and repeat while the prompt remains visible.
   max_attempts: 3,
 
   // First matching rule wins. `footer` and `option` are Python regexes, matched per line.

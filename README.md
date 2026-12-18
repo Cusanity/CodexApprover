@@ -44,7 +44,7 @@ Adjust process names, prompt rules, polling, and retry settings in the installed
 
 The plugin uses KeymouseGo's `Plugin.Interface` and `loguru` environment. It is intended to run inside the windowed KeymouseGo application rather than as a standalone Python script.
 
-Elevated Codex terminals require KeymouseGo to run as administrator. Unrecognized prompts and prompts that remain open after retries trigger an alert; diagnostic console text is saved under `logs/`.
+Elevated Codex terminals require KeymouseGo to run as administrator. Unrecognized prompts and prompts that remain open after a full retry cycle trigger an alert; diagnostic console text is saved under `logs/`. Recognized console prompts are retried until they change or close.
 
 ## GitHub Copilot hook
 
